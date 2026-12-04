@@ -247,4 +247,25 @@ public class StatsServiceTests
         Assert.Equal(1, heatmap[1]);
         Assert.Equal(0, heatmap[2]);
     }
+
+    [Theory]
+    [InlineData("1:23.45", 83.45)]
+    [InlineData("1:23", 83)]
+    [InlineData("1:23:45", 5025)]
+    public void TryParseTime_ParsesDisplayedGoalFormats(string input, double expectedSeconds)
+    {
+        Assert.True(StatsService.TryParseTime(input, out var result));
+        Assert.Equal(TimeSpan.FromSeconds(expectedSeconds), result);
+    }
+
+    [Theory]
+    [InlineData("1:60.00")]
+    [InlineData("1:60:00")]
+    [InlineData("-1:23.45")]
+    [InlineData("not a time")]
+    [InlineData("1:2:3:4")]
+    public void TryParseTime_RejectsInvalidValues(string input)
+    {
+        Assert.False(StatsService.TryParseTime(input, out _));
+    }
 }

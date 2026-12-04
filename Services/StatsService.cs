@@ -1,4 +1,5 @@
 using Deeps.Models;
+using System.Globalization;
 
 namespace Deeps.Services;
 
@@ -258,4 +259,42 @@ public static class StatsService
     }
 
     public static string FormatSeconds(double? s) => s is null ? "--" : $"{s.Value:0.00}s";
+
+    public static bool TryParseTime(string? value, out TimeSpan result)
+    {
+        result = default;
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        var parts = value.Trim().Split(':');
+        if (parts.Length is not (2 or 3) ||
+            !double.TryParse(parts[^1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var seconds) ||
+            seconds < 0 || seconds >= 60)
+            return false;
+
+        try
+        {
+            if (parts.Length == 2 &&
+                int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var minutes))
+            {
+                result = TimeSpan.FromMinutes(minutes) + TimeSpan.FromSeconds(seconds);
+                return true;
+            }
+
+            if (parts.Length == 3 &&
+                int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var hours) &&
+                int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var remainingMinutes) &&
+                remainingMinutes < 60)
+            {
+                result = new TimeSpan(hours, remainingMinutes, 0) + TimeSpan.FromSeconds(seconds);
+                return true;
+            }
+        }
+        catch (OverflowException)
+        {
+            result = default;
+        }
+
+        return false;
+    }
 }

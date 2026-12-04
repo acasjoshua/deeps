@@ -10,25 +10,30 @@
 
 <PageTitle>Strategies - @category.Name</PageTitle>
 
-<div class="flex items-center justify-between">
-    <h1 class="text-2xl font-bold">Strategies — @category.Name</h1>
-    <a href="practice/@CategoryId" class="btn-ghost text-sm">← Practice</a>
+<div class="flex flex-wrap items-end justify-between gap-4 border-b border-deeps-border pb-4">
+    <div>
+        <div class="editorial-label">Route Notes</div>
+        <h1 class="mt-1 font-editorial text-3xl font-bold text-deeps-bright">Strategies — @category.Name</h1>
+    </div>
+    <a href="practice/@CategoryId" class="btn-ghost">← Practice</a>
 </div>
 
 @* Goals *@
 <div class="card mt-4 space-y-3">
     <h2 class="font-semibold">Run goal</h2>
-    <div class="flex gap-3 items-end">
-        <label class="text-sm text-deeps-muted block">
+    <div class="flex flex-col sm:flex-row flex-wrap gap-3 sm:items-end">
+        <label class="text-sm text-deeps-muted block w-full sm:w-auto">
             Target time (m:ss.cc or h:mm:ss)
-            <input class="input mt-1 w-40" placeholder="e.g. 1:23:45" @bind="goalInput" />
+            <input class="input mt-1 w-full sm:w-40" placeholder="e.g. 1:23:45" @bind="goalInput" />
         </label>
-        <button class="btn-primary" @onclick="SaveGoal">Save goal</button>
-        @if (category.GoalTime.HasValue)
-        {
-            <span class="text-sm text-deeps-accent">Current goal: @StatsService.Format(category.GoalTime)</span>
-            <button class="btn-ghost text-xs" @onclick="ClearGoal">Clear</button>
-        }
+        <div class="flex flex-wrap items-center gap-2">
+            <button class="btn-primary" @onclick="SaveGoal">Save goal</button>
+            @if (category.GoalTime.HasValue)
+            {
+                <span class="text-sm text-deeps-accent">Current goal: @StatsService.Format(category.GoalTime)</span>
+                <button class="btn-ghost text-xs" @onclick="ClearGoal">Clear</button>
+            }
+        </div>
     </div>
     @if (!string.IsNullOrEmpty(goalError)) { <p class="text-xs text-deeps-danger">@goalError</p> }
 </div>
@@ -123,7 +128,7 @@
     {
         if (category is null) return;
         if (string.IsNullOrWhiteSpace(goalInput)) { await ClearGoal(); return; }
-        if (!TryParseTime(goalInput, out var t)) { goalError = "Invalid time format."; return; }
+        if (!StatsService.TryParseTime(goalInput, out var t)) { goalError = "Invalid time format."; return; }
         await Store.UpdateCategoryAsync(category, category.Name, t);
         goalError = "";
     }
@@ -157,10 +162,4 @@
 
     private async Task DeleteStrat(Guid stratId) =>
         await Store.DeleteStrategyAsync(category!, stratId);
-
-    private static bool TryParseTime(string s, out TimeSpan result)
-    {
-        try { result = TimeSpan.Parse(s.Contains(':') ? s : "0:" + s); return true; }
-        catch { result = default; return false; }
-    }
 }
