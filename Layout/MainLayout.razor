@@ -1,17 +1,251 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject PracticeStore Store
+@inject SupabaseAuthService Auth
+@inject SupabaseDataService Supabase
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
-<div class="min-h-screen">
-    <header class="border-b border-deeps-border bg-deeps-surface">
-        <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <a href="" class="text-lg font-bold tracking-widest text-deeps-accent">DEEPS</a>
-            <nav class="flex gap-4 text-sm text-deeps-soft">
-                <NavLink href=""      Match="NavLinkMatch.All" ActiveClass="text-deeps-accent">Dashboard</NavLink>
-                <NavLink href="games"                         ActiveClass="text-deeps-accent">Games</NavLink>
-                <NavLink href="settings"                      ActiveClass="text-deeps-accent">Settings</NavLink>
-            </nav>
+<div class="deeps-app-shell min-h-screen flex flex-col overflow-x-hidden text-deeps-text">
+    <header class="sticky top-0 z-40 h-14 w-full bg-deeps-header text-white border-b border-white/10 shrink-0">
+        <div class="flex h-full w-full items-stretch justify-between">
+            <div class="flex items-center gap-6 sm:gap-8 pl-4 sm:pl-10 min-w-0">
+                <a href="" class="font-editorial text-lg font-bold uppercase tracking-[0.14em] text-white hover:opacity-90 shrink-0">
+                    DEEPS
+                </a>
+                @if (Auth.IsAuthenticated)
+                {
+                    <nav class="hidden md:flex items-center gap-6 text-[11px] uppercase tracking-[0.18em] text-white/75">
+                        <NavLink href="" Match="NavLinkMatch.All" ActiveClass="!text-white underline underline-offset-8 decoration-1" class="hover:text-white transition-colors">Dashboard</NavLink>
+                        <NavLink href="games" ActiveClass="!text-white underline underline-offset-8 decoration-1" class="hover:text-white transition-colors">Games</NavLink>
+                        <NavLink href="account" ActiveClass="!text-white underline underline-offset-8 decoration-1" class="hover:text-white transition-colors">Account</NavLink>
+                        <NavLink href="settings" ActiveClass="!text-white underline underline-offset-8 decoration-1" class="hover:text-white transition-colors">Settings</NavLink>
+                    </nav>
+                }
+            </div>
+
+            @if (Auth.IsAuthenticated)
+            {
+                <div class="flex items-stretch gap-2 sm:gap-4 shrink-0">
+                    <a href="account" class="flex items-center gap-2.5 px-2 sm:px-4 hover:bg-white/10 transition-colors min-w-0" title="Account & Profile">
+                        @if (!string.IsNullOrWhiteSpace(Supabase.CachedProfile?.AvatarUrl))
+                        {
+                            <img src="@Supabase.CachedProfile!.AvatarUrl"
+                                 alt="Profile picture"
+                                 class="h-8 w-8 rounded-full border border-white/40 object-cover shrink-0" />
+                        }
+                        else
+                        {
+                            <span class="flex h-8 w-8 items-center justify-center rounded-full border border-white/35 bg-white/15 font-editorial text-xs font-bold text-white shrink-0"
+                                  aria-hidden="true">
+                                @UserInitial
+                            </span>
+                        }
+                        <span class="max-w-[95px] sm:max-w-[180px] truncate text-xs font-medium tracking-wide text-white/95">
+                            @HeaderDisplayName
+                        </span>
+                    </a>
+
+                    <button type="button"
+                            aria-label="Toggle navigation menu"
+                            aria-expanded="@menuOpen"
+                            @onclick="ToggleMenu"
+                            class="md:hidden flex h-full w-14 items-center justify-center bg-white/20 hover:bg-white/30 transition-colors border-l border-white/15 focus:outline-none">
+                        <span class="relative flex h-4 w-5 flex-col justify-between">
+                            <span class="block h-[1.5px] w-full bg-white transition-all duration-300 origin-center @(menuOpen ? "translate-y-[7px] rotate-45" : "")"></span>
+                            <span class="block h-[1.5px] w-full bg-white transition-all duration-200 @(menuOpen ? "opacity-0 scale-x-0" : "opacity-100")"></span>
+                            <span class="block h-[1.5px] w-full bg-white transition-all duration-300 origin-center @(menuOpen ? "-translate-y-[7.5px] -rotate-45" : "")"></span>
+                        </span>
+                    </button>
+                </div>
+            }
         </div>
     </header>
-    <main class="mx-auto max-w-5xl px-4 py-6">
+
+    @if (Auth.IsAuthenticated && menuOpen)
+    {
+        <div class="fixed inset-0 top-14 z-50 md:hidden flex flex-col">
+            <div class="mobile-menu-backdrop absolute inset-0 bg-black/65 backdrop-blur-sm" @onclick="CloseMenu"></div>
+            <div class="mobile-menu-panel relative z-10 w-full max-h-[calc(100vh-3.5rem)] overflow-y-auto overscroll-contain border-b border-deeps-border bg-deeps-surface text-deeps-text shadow-2xl">
+                <div class="p-6 space-y-6">
+                    <a href="account" @onclick="CloseMenu"
+                       class="flex items-center gap-3 border border-deeps-border bg-deeps-raised/60 p-3">
+                        @if (!string.IsNullOrWhiteSpace(Supabase.CachedProfile?.AvatarUrl))
+                        {
+                            <img src="@Supabase.CachedProfile!.AvatarUrl"
+                                 alt="Profile picture"
+                                 class="h-10 w-10 rounded-full border border-deeps-border-strong object-cover shrink-0" />
+                        }
+                        else
+                        {
+                            <span class="flex h-10 w-10 items-center justify-center rounded-full border border-deeps-border-strong bg-deeps-header text-sm font-editorial font-bold text-white shrink-0">
+                                @UserInitial
+                            </span>
+                        }
+                        <div class="min-w-0">
+                            <div class="truncate text-sm font-semibold text-deeps-bright">@HeaderDisplayName</div>
+                            <div class="truncate text-xs text-deeps-muted">@Auth.Email</div>
+                        </div>
+                    </a>
+
+                    <div>
+                        <div class="editorial-label mb-3">Navigation</div>
+                        <nav class="flex flex-col divide-y divide-deeps-border border-y border-deeps-border text-xs uppercase tracking-[0.18em]">
+                            <NavLink href="" Match="NavLinkMatch.All" ActiveClass="text-deeps-accent font-semibold" @onclick="CloseMenu" class="py-3.5 hover:text-deeps-bright transition-colors">Dashboard</NavLink>
+                            <NavLink href="games" ActiveClass="text-deeps-accent font-semibold" @onclick="CloseMenu" class="py-3.5 hover:text-deeps-bright transition-colors">Games &amp; Segments</NavLink>
+                            <NavLink href="account" ActiveClass="text-deeps-accent font-semibold" @onclick="CloseMenu" class="py-3.5 hover:text-deeps-bright transition-colors">Account &amp; Profile</NavLink>
+                            <NavLink href="settings" ActiveClass="text-deeps-accent font-semibold" @onclick="CloseMenu" class="py-3.5 hover:text-deeps-bright transition-colors">Settings</NavLink>
+                        </nav>
+                    </div>
+
+                    @if (Store.Games.Any(g => g.Categories.Count > 0))
+                    {
+                        <div>
+                            <div class="editorial-label mb-2">Quick Practice</div>
+                            <div class="max-h-48 overflow-y-auto space-y-1.5">
+                                @foreach (var game in Store.Games)
+                                {
+                                    @foreach (var cat in game.Categories)
+                                    {
+                                        <a href="practice/@cat.Id" @onclick="CloseMenu"
+                                           class="flex items-center justify-between border border-deeps-border bg-deeps-raised/60 px-3 py-2.5 text-xs hover:border-deeps-accent transition-colors">
+                                            <span class="truncate font-medium text-deeps-bright">@cat.Name</span>
+                                            <span class="ml-2 shrink-0 text-[10px] uppercase tracking-wider text-deeps-subtle">@game.Name</span>
+                                        </a>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Store.CloudSyncError))
+    {
+        <div class="mx-auto w-full max-w-6xl px-4 sm:px-8 pt-4">
+            <p class="border border-deeps-warning/40 bg-deeps-warning-surface/30 px-3 py-2 text-xs text-deeps-warning" role="status">
+                Progress is saved on this device, but Supabase sync failed: @Store.CloudSyncError
+            </p>
+        </div>
+    }
+
+    <main class="flex-1 w-full mx-auto max-w-6xl px-4 sm:px-8 py-6 sm:py-8">
         @Body
     </main>
+
+    @if (Auth.IsAuthenticated)
+    {
+        <footer class="mt-auto w-full overflow-hidden pointer-events-none select-none pt-6" aria-hidden="true">
+            <svg viewBox="0 0 1440 210" preserveAspectRatio="none" class="block w-full h-28 sm:h-40 md:h-48">
+                <!-- Deep ocean layered wave fills -->
+                <path d="M0,122 C130,86 240,148 370,118 C500,88 595,52 720,92 C850,134 975,70 1110,98 C1245,126 1345,76 1440,104 L1440,210 L0,210 Z"
+                      style="fill: rgb(var(--deeps-surface) / 0.85)" />
+                <path d="M0,148 C155,112 285,176 440,144 C590,114 685,156 835,134 C990,110 1125,168 1280,138 C1360,124 1405,136 1440,144 L1440,210 L0,210 Z"
+                      style="fill: rgb(var(--deeps-raised) / 0.92)" />
+                <path d="M0,174 C190,146 330,194 520,168 C705,142 840,188 1030,164 C1195,144 1320,180 1440,166 L1440,210 L0,210 Z"
+                      style="fill: rgb(var(--deeps-header) / 0.34)" />
+
+                <!-- Hand-drawn curly ocean linework & wave spirals -->
+                <path d="M0,116 C115,78 215,144 335,114 C405,96 420,56 382,56 C352,56 346,84 374,90 C445,104 540,42 665,78 C775,110 865,64 965,86 C1030,100 1052,58 1016,52 C986,47 978,74 1004,82 C1085,108 1235,62 1440,98"
+                      fill="none" stroke-width="1.5" stroke-linecap="round"
+                      style="stroke: rgb(var(--deeps-accent) / 0.45)" />
+                <path d="M0,146 C140,108 250,170 390,140 C485,120 555,156 640,136 C685,126 692,96 664,94 C640,92 634,114 654,122 C735,150 860,106 995,134 C1120,160 1215,118 1315,132 C1360,138 1398,128 1440,138"
+                      fill="none" stroke-width="1.25" stroke-linecap="round"
+                      style="stroke: rgb(var(--deeps-accent-soft) / 0.35)" />
+                <path d="M0,176 C175,148 310,192 495,168 C655,148 785,186 965,164 C1095,148 1190,174 1295,162 C1355,155 1400,164 1440,160"
+                      fill="none" stroke-width="1.1" stroke-linecap="round"
+                      style="stroke: rgb(var(--deeps-accent) / 0.28)" />
+            </svg>
+        </footer>
+    }
 </div>
+
+@code {
+    private bool menuOpen;
+
+    private string HeaderDisplayName
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(Supabase.CachedProfile?.DisplayName))
+                return Supabase.CachedProfile.DisplayName.Trim();
+            if (!string.IsNullOrWhiteSpace(Auth.Email))
+                return Auth.Email.Split('@')[0];
+            return "Runner";
+        }
+    }
+
+    private string UserInitial =>
+        HeaderDisplayName.Length > 0
+            ? HeaderDisplayName[..1].ToUpperInvariant()
+            : "?";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Store.Changed += OnStoreChanged;
+        Auth.Changed += OnAuthChanged;
+        Supabase.ProfileChanged += OnProfileChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+
+        if (Auth.IsAuthenticated && Supabase.CachedProfile is null)
+        {
+            try { await Supabase.LoadProfileAsync(); }
+            catch { }
+        }
+    }
+
+    private async Task ToggleMenu()
+    {
+        menuOpen = !menuOpen;
+        await SyncBodyMenuLockAsync();
+    }
+
+    private async Task CloseMenu()
+    {
+        if (!menuOpen) return;
+        menuOpen = false;
+        await SyncBodyMenuLockAsync();
+    }
+
+    private async Task SyncBodyMenuLockAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("deepsSetMenuOpen", menuOpen);
+        }
+        catch { }
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (menuOpen)
+        {
+            menuOpen = false;
+            _ = InvokeAsync(SyncBodyMenuLockAsync);
+        }
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async void OnAuthChanged()
+    {
+        if (Auth.IsAuthenticated && Supabase.CachedProfile is null)
+        {
+            try { await Supabase.LoadProfileAsync(); }
+            catch { }
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void OnProfileChanged() => _ = InvokeAsync(StateHasChanged);
+    private void OnStoreChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Store.Changed -= OnStoreChanged;
+        Auth.Changed -= OnAuthChanged;
+        Supabase.ProfileChanged -= OnProfileChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

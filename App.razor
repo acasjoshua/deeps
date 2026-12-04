@@ -1,9 +1,11 @@
 @inject IJSRuntime JS
 @inject PracticeStore Store
+@inject SupabaseAuthService Auth
+@implements IDisposable
 
 <Router AppAssembly="@typeof(App).Assembly">
     <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <AuthenticatedRouteView RouteData="@routeData" />
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
     <NotFound>
@@ -15,9 +17,15 @@
 </Router>
 
 @code {
+    protected override void OnInitialized() => Auth.Changed += OnAuthChanged;
+
+    private void OnAuthChanged() => _ = InvokeAsync(StateHasChanged);
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
             await JS.InvokeVoidAsync("deepsSetTheme", Store.Settings.Theme);
     }
+
+    public void Dispose() => Auth.Changed -= OnAuthChanged;
 }

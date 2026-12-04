@@ -1,0 +1,8 @@
+@inject NavigationManager Navigation
+
+<p class="p-6 text-sm text-deeps-muted">Sign in to continue…</p>
+
+@code {
+    protected override void OnInitialized() =>
+        Navigation.NavigateTo("/account", replace: true);
+}

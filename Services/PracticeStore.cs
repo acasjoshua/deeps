@@ -12,8 +12,10 @@ public class PracticeStore
 {
     private const string GamesKey    = "deeps_games";
     private const string SettingsKey = "deeps_settings";
+    private const string ActiveCloudUserKey = "deeps_cloud_user";
 
     private readonly IJSRuntime _js;
+    private readonly SupabaseDataService _supabaseData;
     private readonly JsonSerializerOptions _jsonOpts = new()
     {
         WriteIndented = false,
@@ -22,10 +24,16 @@ public class PracticeStore
 
     public List<Game> Games { get; private set; } = new();
     public AppSettings Settings { get; private set; } = new();
+    public bool CloudSyncEnabled { get; private set; }
+    public string? CloudSyncError { get; private set; }
 
     public event Action? Changed;
 
-    public PracticeStore(IJSRuntime js) => _js = js;
+    public PracticeStore(IJSRuntime js, SupabaseDataService supabaseData)
+    {
+        _js = js;
+        _supabaseData = supabaseData;
+    }
 
     // ─── Init ─────────────────────────────────────────────────────────────────
 
@@ -55,15 +63,95 @@ public class PracticeStore
 
     public async Task SaveAsync()
     {
+        await SaveLocalAsync();
+        if (CloudSyncEnabled)
+        {
+            try
+            {
+                await _supabaseData.ReplaceGamesAsync(Games);
+                CloudSyncError = null;
+            }
+            catch (SupabaseDataException ex)
+            {
+                CloudSyncError = ex.Message;
+            }
+            catch (SupabaseAuthException ex)
+            {
+                CloudSyncEnabled = false;
+                CloudSyncError = ex.Message;
+            }
+        }
+        Changed?.Invoke();
+    }
+
+    public async Task InitializeCloudSyncAsync()
+    {
+        if (CloudSyncEnabled)
+            return;
+
+        try
+        {
+            var userId = _supabaseData.CurrentUserId
+                ?? throw new SupabaseDataException("Sign in before syncing game progress.");
+            var activeUserId = await _js.InvokeAsync<string?>("localStorage.getItem", ActiveCloudUserKey);
+
+            if (!string.IsNullOrWhiteSpace(activeUserId) &&
+                !string.Equals(activeUserId, userId, StringComparison.Ordinal))
+            {
+                var userGamesJson = await _js.InvokeAsync<string?>("localStorage.getItem", $"{GamesKey}_{userId}");
+                Games = string.IsNullOrWhiteSpace(userGamesJson)
+                    ? new List<Game>()
+                    : JsonSerializer.Deserialize<List<Game>>(userGamesJson, _jsonOpts) ?? new List<Game>();
+            }
+
+            Games = await _supabaseData.MergeAndSyncAsync(Games);
+            await SaveLocalAsync();
+            await _js.InvokeVoidAsync("localStorage.setItem", ActiveCloudUserKey, userId);
+            await _js.InvokeVoidAsync(
+                "localStorage.setItem",
+                $"{GamesKey}_{userId}",
+                JsonSerializer.Serialize(Games, _jsonOpts));
+            CloudSyncEnabled = true;
+            CloudSyncError = null;
+        }
+        catch (SupabaseDataException ex)
+        {
+            CloudSyncEnabled = false;
+            CloudSyncError = ex.Message;
+        }
+        catch (SupabaseAuthException ex)
+        {
+            CloudSyncEnabled = false;
+            CloudSyncError = ex.Message;
+        }
+        Changed?.Invoke();
+    }
+
+    public void DisableCloudSync()
+    {
+        CloudSyncEnabled = false;
+        CloudSyncError = null;
+        Changed?.Invoke();
+    }
+
+    private async Task SaveLocalAsync()
+    {
         try
         {
             await _js.InvokeVoidAsync("localStorage.setItem", GamesKey,
                 JsonSerializer.Serialize(Games, _jsonOpts));
             await _js.InvokeVoidAsync("localStorage.setItem", SettingsKey,
                 JsonSerializer.Serialize(Settings, _jsonOpts));
+            if (CloudSyncEnabled && _supabaseData.CurrentUserId is { } userId)
+            {
+                await _js.InvokeVoidAsync(
+                    "localStorage.setItem",
+                    $"{GamesKey}_{userId}",
+                    JsonSerializer.Serialize(Games, _jsonOpts));
+                await _js.InvokeVoidAsync("localStorage.setItem", ActiveCloudUserKey, userId);
+            }
         }
-        catch { /* silently ignore if storage is unavailable */ }
-        Changed?.Invoke();
+        catch { /* Keep the in-memory data available when browser storage is unavailable. */ }
     }
 
     public async Task SaveSettingsAsync()

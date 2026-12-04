@@ -1,0 +1,21 @@
+@implements IDisposable
+@inject SupabaseAuthService Auth
+
+@if (RouteData.PageType == typeof(Deeps.Pages.Account) || Auth.IsAuthenticated)
+{
+    <RouteView RouteData="@RouteData" DefaultLayout="@typeof(MainLayout)" />
+}
+else
+{
+    <RedirectToAccount />
+}
+
+@code {
+    [Parameter, EditorRequired] public RouteData RouteData { get; set; } = default!;
+
+    protected override void OnInitialized() => Auth.Changed += OnAuthChanged;
+
+    private void OnAuthChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Auth.Changed -= OnAuthChanged;
+}
