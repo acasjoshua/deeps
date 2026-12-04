@@ -12,13 +12,13 @@
     }
     else if (disconnected || snapshot is null)
     {
-        <section class="w-fit rounded-xl border border-deeps-border bg-deeps-surface/90 p-4 text-deeps-muted shadow-xl">
+        <section class="w-fit rounded-sm border border-deeps-border bg-deeps-surface/90 p-4 text-deeps-muted shadow-xl">
             Waiting for the practice page…
         </section>
     }
     else
     {
-        <section class="w-fit min-w-72 rounded-xl border border-deeps-border bg-deeps-surface/90 p-4 shadow-xl"
+        <section class="w-fit min-w-72 rounded-sm border border-deeps-border border-t-2 border-t-deeps-header bg-deeps-surface/90 p-4 shadow-xl"
                  aria-live="polite">
             <div class="text-xs uppercase tracking-wide text-deeps-muted">
                 @snapshot.GameName · @snapshot.CategoryName

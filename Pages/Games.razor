@@ -5,15 +5,18 @@
 
 <PageTitle>Games - DEEPS</PageTitle>
 
-<div class="flex items-center justify-between">
-    <h1 class="text-2xl font-bold">Games</h1>
-    <div class="flex gap-2">
-        <label class="btn-ghost cursor-pointer text-xs">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-deeps-border pb-4">
+    <div>
+        <div class="editorial-label">Library</div>
+        <h1 class="mt-1 font-editorial text-3xl font-bold text-deeps-bright">Games &amp; Segments</h1>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <label class="btn-ghost cursor-pointer">
             Import JSON
             <input id="importJsonInput" type="file" accept=".json" class="hidden"
                    @onchange="ImportJson" />
         </label>
-        <label class="btn-ghost cursor-pointer text-xs">
+        <label class="btn-ghost cursor-pointer">
             Import .lss
             <input id="importLssInput" type="file" accept=".lss,.xml" class="hidden"
                    @onchange="ImportLss" />
@@ -23,61 +26,67 @@
 
 @if (!string.IsNullOrEmpty(errorMsg))
 {
-    <div class="mt-2 rounded bg-deeps-danger-surface/50 p-2 text-sm text-deeps-danger-soft">@errorMsg</div>
+    <div class="mt-3 rounded-sm border border-deeps-danger/40 bg-deeps-danger-surface/50 p-3 text-sm text-deeps-danger-soft">@errorMsg</div>
 }
 
-<div class="mt-4 max-w-md">
+<div class="mt-5 max-w-md">
     <InlineAdd Placeholder="New game name" OnAdd="@(name => Store.AddGameAsync(name))" />
 </div>
 
 <div class="mt-6 space-y-6">
     @foreach (var game in Store.Games)
     {
-        <section class="card">
+        <section class="card border-t-2 border-t-deeps-header">
             @if (editingGameId == game.Id)
             {
                 <div class="flex gap-2">
                     <input class="input flex-1" @bind="editGameName" @bind:event="oninput"
                            @onkeydown="@(e => OnGameNameKey(e, game))" />
-                    <button class="btn-primary text-xs" @onclick="@(() => SaveGameName(game))">Save</button>
-                    <button class="btn-ghost text-xs"   @onclick="@(() => editingGameId = null)">Cancel</button>
+                    <button class="btn-primary" @onclick="@(() => SaveGameName(game))">Save</button>
+                    <button class="btn-ghost" @onclick="@(() => editingGameId = null)">Cancel</button>
                 </div>
             }
             else
             {
-                <div class="flex items-center gap-2">
-                    <h2 class="text-lg font-semibold flex-1">@game.Name</h2>
-                    <button class="btn-ghost text-xs" @onclick="@(() => StartEditGame(game))">✏️</button>
-                    <button class="btn-ghost text-xs text-deeps-danger" @onclick="@(() => ConfirmDeleteGame(game))">🗑</button>
-                    <button class="btn-ghost text-xs" @onclick="@(() => ExportGameJson(game))">↓JSON</button>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 border-b border-deeps-border pb-3">
+                    <h2 class="font-editorial text-xl font-semibold text-deeps-bright flex-1 min-w-0 break-words">@game.Name</h2>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button class="btn-ghost" @onclick="@(() => StartEditGame(game))">Edit</button>
+                        <button class="btn-ghost text-deeps-danger" @onclick="@(() => ConfirmDeleteGame(game))">Delete</button>
+                        <button class="btn-ghost" @onclick="@(() => ExportGameJson(game))">↓ JSON</button>
+                    </div>
                 </div>
             }
 
-            <div class="mt-3 space-y-4">
+            <div class="mt-4 space-y-4">
                 @foreach (var cat in game.Categories)
                 {
-                    <div class="rounded-lg border border-deeps-border p-3">
-                        <div class="flex items-center justify-between gap-2">
+                    <div class="rounded-sm border border-deeps-border bg-deeps-raised/35 p-3 sm:p-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
                             @if (editingCatId == cat.Id)
                             {
-                                <input class="input flex-1 text-sm" @bind="editCatName" @bind:event="oninput"
-                                       @onkeydown="@(e => OnCatNameKey(e, game, cat))" />
-                                <button class="btn-primary text-xs" @onclick="@(() => SaveCatName(game, cat))">Save</button>
-                                <button class="btn-ghost text-xs"   @onclick="@(() => editingCatId = null)">×</button>
+                                <div class="flex flex-wrap items-center gap-2 w-full">
+                                    <input class="input flex-1 min-w-0 text-sm" @bind="editCatName" @bind:event="oninput"
+                                           @onkeydown="@(e => OnCatNameKey(e, game, cat))" />
+                                    <button class="btn-primary" @onclick="@(() => SaveCatName(game, cat))">Save</button>
+                                    <button class="btn-ghost" @onclick="@(() => editingCatId = null)">×</button>
+                                </div>
                             }
                             else
                             {
-                                <span class="font-medium flex-1">@cat.Name</span>
-                                <a class="btn-primary text-xs" href="practice/@cat.Id">Practice</a>
-                                <a class="btn-ghost text-xs"  href="history/@cat.Id">History</a>
-                                <a class="btn-ghost text-xs"  href="strategies/@cat.Id">Strats</a>
-                                <button class="btn-ghost text-xs" @onclick="@(() => StartEditCat(cat))">✏️</button>
-                                <button class="btn-ghost text-xs text-deeps-danger"
-                                        @onclick="@(() => ConfirmDeleteCat(game, cat))">🗑</button>
-                                <button class="btn-ghost text-xs"
-                                        @onclick="@(() => ExportCatCsv(game, cat))">↓CSV</button>
-                                <button class="btn-ghost text-xs"
-                                        @onclick="@(() => ExportLss(game, cat))">↓LSS</button>
+                                <span class="font-editorial text-lg font-medium text-deeps-bright min-w-0 break-words">@cat.Name</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <a class="btn-primary" href="practice/@cat.Id">Practice</a>
+                                    <a class="btn-ghost" href="history/@cat.Id">History</a>
+                                    <a class="btn-ghost" href="strategies/@cat.Id">Strats</a>
+                                    <button class="btn-ghost" @onclick="@(() => StartEditCat(cat))">Edit</button>
+                                    <button class="btn-ghost text-deeps-danger"
+                                            @onclick="@(() => ConfirmDeleteCat(game, cat))">Delete</button>
+                                    <button class="btn-ghost"
+                                            @onclick="@(() => ExportCatCsv(game, cat))">↓ CSV</button>
+                                    <button class="btn-ghost"
+                                            @onclick="@(() => ExportLss(game, cat))">↓ LSS</button>
+                                </div>
                             }
                         </div>
 

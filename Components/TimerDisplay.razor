@@ -1,36 +1,36 @@
 @if (Countdown > 0)
 {
-    <div class="mb-2 text-center text-6xl font-mono font-bold text-deeps-accent">@Countdown</div>
+    <div class="mb-2 text-center font-mono text-6xl font-bold tabular-nums text-deeps-accent">@Countdown</div>
 }
 else
 {
-    <div class="font-mono text-5xl @TimerColor">
+    <div class="font-mono text-5xl sm:text-6xl font-semibold tabular-nums tracking-tight @TimerColor">
         @StatsService.Format(Elapsed, DecimalPlaces)
     </div>
 }
 
-<div class="mt-1 flex gap-4 text-sm text-deeps-muted">
+<div class="mt-2 flex flex-wrap gap-4 text-sm text-deeps-muted">
     @if (Running || Paused)
     {
         <span>Segment: <b class="text-deeps-bright">@CurrentSegmentName</b></span>
         @if (BestPossible.HasValue)
         {
-            <span>Best possible: <span class="font-mono text-deeps-accent-soft">@StatsService.Format(BestPossible)</span></span>
+            <span>Best possible: <span class="font-mono tabular-nums text-deeps-accent-soft">@StatsService.Format(BestPossible)</span></span>
         }
     }
     else
     {
-        <span>Ready — press <kbd class="rounded bg-deeps-hover px-1">@StartHotkey</kbd> to start</span>
+        <span>Ready — press <kbd class="rounded-sm border border-deeps-border-strong bg-deeps-raised px-1.5 py-0.5 font-mono text-xs text-deeps-bright">@StartHotkey</kbd> to start</span>
     }
 </div>
 
 @if ((Running || Paused) && PbTime.HasValue)
 {
     var pct = Math.Clamp((int)(Elapsed.TotalSeconds / PbTime.Value.TotalSeconds * 100), 0, 100);
-    <div class="mt-2 h-1.5 w-full rounded bg-deeps-hover">
-        <div class="h-full rounded bg-deeps-500 transition-all" style="width:@(pct)%"></div>
+    <div class="mt-3 h-1 w-full bg-deeps-hover">
+        <div class="h-full bg-deeps-accent transition-all" style="width:@(pct)%"></div>
     </div>
-    <div class="mt-0.5 text-xs text-deeps-subtle">PB pace: @pct%</div>
+    <div class="mt-1 text-[11px] uppercase tracking-wider text-deeps-subtle">PB pace: <span class="font-mono">@pct%</span></div>
 }
 
 @code {

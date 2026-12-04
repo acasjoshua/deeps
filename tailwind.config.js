@@ -4,7 +4,9 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Montserrat", "Century Gothic", "Avenir Next", "sans-serif"]
+        sans: ["Montserrat", "Helvetica Neue", "Arial", "sans-serif"],
+        display: ["Bodoni Moda", "Playfair Display", "Didot", "Georgia", "serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"]
       },
       colors: {
         deeps: {
@@ -19,6 +21,7 @@ module.exports = {
           800: "rgb(var(--deeps-800) / <alpha-value>)",
           900: "rgb(var(--deeps-900) / <alpha-value>)",
           950: "rgb(var(--deeps-950) / <alpha-value>)",
+          header: "rgb(var(--deeps-header) / <alpha-value>)",
           page: "rgb(var(--deeps-page) / <alpha-value>)",
           surface: "rgb(var(--deeps-surface) / <alpha-value>)",
           raised: "rgb(var(--deeps-raised) / <alpha-value>)",

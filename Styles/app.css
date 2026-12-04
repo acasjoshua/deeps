@@ -3,81 +3,89 @@
 @tailwind utilities;
 
 :root {
-  --deeps-50: 253 244 255;
-  --deeps-100: 250 232 255;
-  --deeps-200: 245 208 254;
-  --deeps-300: 240 171 252;
-  --deeps-400: 232 121 249;
-  --deeps-500: 217 70 239;
-  --deeps-600: 192 38 211;
-  --deeps-700: 162 28 175;
-  --deeps-800: 134 25 143;
-  --deeps-900: 112 26 117;
-  --deeps-950: 74 4 78;
-  --deeps-page: 10 2 17;
-  --deeps-surface: 31 13 40;
-  --deeps-raised: 48 22 59;
-  --deeps-hover: 68 31 78;
-  --deeps-input: 20 8 27;
-  --deeps-overlay: 5 0 10;
-  --deeps-border: 75 43 86;
-  --deeps-border-strong: 105 59 115;
-  --deeps-text: 250 246 252;
-  --deeps-bright: 255 252 255;
-  --deeps-bright-soft: 237 225 242;
-  --deeps-soft: 219 202 225;
-  --deeps-muted: 183 161 191;
-  --deeps-subtle: 151 126 163;
-  --deeps-faint: 115 91 127;
-  --deeps-on-accent: 29 8 34;
-  --deeps-accent: 232 121 249;
-  --deeps-accent-soft: 245 166 248;
-  --deeps-accent-surface: 91 34 104;
-  --deeps-success: 244 164 235;
-  --deeps-warning: 255 164 119;
-  --deeps-warning-surface: 105 44 51;
-  --deeps-danger: 255 133 145;
-  --deeps-danger-soft: 255 177 184;
-  --deeps-danger-hover: 205 70 94;
-  --deeps-danger-strong: 245 104 119;
-  --deeps-danger-solid: 164 48 75;
-  --deeps-danger-surface: 91 28 48;
-  --deeps-warm: 255 126 105;
-  --deeps-glow: 112 32 137;
+  --deeps-50: 238 246 246;
+  --deeps-100: 215 234 235;
+  --deeps-200: 174 210 212;
+  --deeps-300: 130 183 186;
+  --deeps-400: 94 156 160;
+  --deeps-500: 66 130 134;
+  --deeps-600: 49 102 105;
+  --deeps-700: 46 89 91;
+  --deeps-800: 32 65 68;
+  --deeps-900: 19 42 46;
+  --deeps-950: 8 20 23;
+
+  --deeps-header: 49 91 92;
+  --deeps-page: 7 18 21;
+  --deeps-surface: 11 27 31;
+  --deeps-raised: 16 37 42;
+  --deeps-hover: 23 50 56;
+  --deeps-input: 6 15 18;
+  --deeps-overlay: 4 10 12;
+  --deeps-border: 34 65 70;
+  --deeps-border-strong: 56 97 102;
+
+  --deeps-text: 240 245 245;
+  --deeps-bright: 255 255 255;
+  --deeps-bright-soft: 218 230 231;
+  --deeps-soft: 186 205 207;
+  --deeps-muted: 141 168 171;
+  --deeps-subtle: 103 132 136;
+  --deeps-faint: 68 96 100;
+  --deeps-on-accent: 255 255 255;
+
+  --deeps-accent: 112 184 186;
+  --deeps-accent-soft: 158 214 215;
+  --deeps-accent-surface: 26 59 62;
+  --deeps-success: 102 209 178;
+  --deeps-warning: 229 181 103;
+  --deeps-warning-surface: 72 55 28;
+  --deeps-danger: 224 112 108;
+  --deeps-danger-soft: 242 158 155;
+  --deeps-danger-hover: 178 72 69;
+  --deeps-danger-strong: 214 96 92;
+  --deeps-danger-solid: 150 58 56;
+  --deeps-danger-surface: 66 24 25;
+
+  --deeps-warm: 229 181 103;
+  --deeps-glow: 49 91 92;
   --deeps-chart-line: var(--deeps-accent);
   --deeps-chart-point: var(--deeps-warm);
 }
 
 :root[data-theme="light"] {
-  --deeps-page: 248 250 252;
+  --deeps-header: 49 91 92;
+  --deeps-page: 242 245 245;
   --deeps-surface: 255 255 255;
-  --deeps-raised: 241 245 249;
-  --deeps-hover: 226 232 240;
+  --deeps-raised: 232 238 239;
+  --deeps-hover: 218 228 229;
   --deeps-input: 255 255 255;
-  --deeps-overlay: 15 23 42;
-  --deeps-border: 226 232 240;
-  --deeps-border-strong: 203 213 225;
-  --deeps-text: 15 23 42;
-  --deeps-bright: 2 6 23;
-  --deeps-bright-soft: 30 41 59;
-  --deeps-soft: 51 65 85;
-  --deeps-muted: 71 85 105;
-  --deeps-subtle: 100 116 139;
-  --deeps-faint: 148 163 184;
-  --deeps-accent: 162 28 175;
-  --deeps-accent-soft: 134 25 143;
-  --deeps-accent-surface: 245 208 254;
-  --deeps-success: 157 45 131;
-  --deeps-warning: 194 65 36;
-  --deeps-warning-surface: 255 237 213;
-  --deeps-danger: 185 28 28;
-  --deeps-danger-soft: 220 38 38;
-  --deeps-danger-hover: 185 28 28;
-  --deeps-danger-strong: 185 28 28;
-  --deeps-danger-solid: 185 28 28;
-  --deeps-danger-surface: 254 226 226;
-  --deeps-warm: 194 65 36;
-  --deeps-glow: 245 208 254;
+  --deeps-overlay: 7 18 21;
+  --deeps-border: 207 219 220;
+  --deeps-border-strong: 171 190 192;
+
+  --deeps-text: 16 33 37;
+  --deeps-bright: 6 16 18;
+  --deeps-bright-soft: 31 54 59;
+  --deeps-soft: 54 81 86;
+  --deeps-muted: 85 112 117;
+  --deeps-subtle: 116 140 144;
+  --deeps-faint: 158 177 180;
+
+  --deeps-accent: 49 91 92;
+  --deeps-accent-soft: 36 72 74;
+  --deeps-accent-surface: 224 236 237;
+  --deeps-success: 22 128 100;
+  --deeps-warning: 168 106 24;
+  --deeps-warning-surface: 250 238 214;
+  --deeps-danger: 178 52 50;
+  --deeps-danger-soft: 204 74 71;
+  --deeps-danger-hover: 156 42 40;
+  --deeps-danger-strong: 178 52 50;
+  --deeps-danger-solid: 158 44 42;
+  --deeps-danger-surface: 250 225 225;
+  --deeps-warm: 168 106 24;
+  --deeps-glow: 200 220 221;
   --deeps-chart-line: var(--deeps-accent);
   --deeps-chart-point: var(--deeps-warm);
 }
@@ -91,35 +99,115 @@
 }
 
 body {
-  background-image:
-    radial-gradient(ellipse at 68% 32%, rgb(var(--deeps-glow) / 0.18), transparent 38%),
-    radial-gradient(ellipse at 78% 72%, rgb(var(--deeps-warm) / 0.08), transparent 28%);
-  background-attachment: fixed;
-  font-family: "Montserrat", "Century Gothic", "Avenir Next", sans-serif;
-  letter-spacing: 0.005em;
+  background-color: rgb(var(--deeps-page));
+  font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 {
-  letter-spacing: 0.025em;
+html,
+body,
+#app {
+  width: 100%;
+  margin: 0;
+}
+
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.deeps-app-shell {
+  background:
+    radial-gradient(ellipse at 50% -18%, rgb(var(--deeps-header) / 0.34), transparent 62%),
+    linear-gradient(145deg, rgb(var(--deeps-page)) 0%, rgb(var(--deeps-surface)) 54%, rgb(var(--deeps-page)) 100%);
+}
+
+/* Deep Ocean editorial hero photograph with dark storm-slate gradient wash */
+.ocean-hero-backdrop {
+  position: relative;
+  background-color: #061316;
+  background-image:
+    linear-gradient(180deg, rgba(4, 11, 14, 0.72) 0%, rgba(10, 29, 34, 0.56) 52%, rgba(28, 67, 69, 0.76) 100%),
+    url("../images/deep-ocean.jpg");
+  background-size: cover;
+  background-position: center 42%;
+}
+
+/* Full-viewport ambient ocean canvas for sign-in / account */
+.ocean-canvas-backdrop {
+  background-color: #061316;
+  background-image:
+    linear-gradient(180deg, rgba(4, 11, 14, 0.76) 0%, rgba(12, 34, 39, 0.68) 55%, rgba(7, 18, 21, 0.94) 100%),
+    url("../images/deep-ocean.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.hero-outline-word {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.92);
+  paint-order: stroke fill;
+}
+
+@media (min-width: 768px) {
+  .hero-outline-word {
+    -webkit-text-stroke: 1.75px rgba(255, 255, 255, 0.94);
+  }
+}
+
+.font-editorial {
+  font-family: "Bodoni Moda", "Playfair Display", "Didot", Georgia, serif;
+}
+
+@keyframes deepsDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes deepsBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mobile-menu-backdrop {
+  animation: deepsBackdropIn 200ms ease-out forwards;
+}
+
+.mobile-menu-panel {
+  animation: deepsDrawerIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+body.deeps-menu-open {
+  overflow: hidden;
 }
 
 @layer components {
-  .btn { @apply rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-40; }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-sm px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider transition-colors disabled:opacity-40;
+  }
   .btn-primary {
-    @apply btn text-white;
-    background-image: linear-gradient(115deg, rgb(var(--deeps-700)), rgb(var(--deeps-danger-solid)));
-    box-shadow: 0 4px 18px rgb(var(--deeps-glow) / 0.2);
-    transition: filter 150ms ease;
+    @apply btn bg-deeps-header text-white border border-deeps-header hover:bg-deeps-600 hover:border-deeps-600;
   }
-  .btn-primary:hover { filter: brightness(1.12); }
-  .btn-ghost { @apply btn bg-deeps-raised text-deeps-text hover:bg-deeps-hover; }
+  .btn-ghost {
+    @apply btn border border-deeps-border-strong bg-deeps-surface/80 text-deeps-text hover:bg-deeps-hover hover:border-deeps-accent/60;
+  }
   .card {
-    @apply rounded-xl border border-deeps-border bg-deeps-surface p-4;
-    background-color: rgb(var(--deeps-surface) / 0.78);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 12px 40px rgb(0 0 0 / 0.16), inset 0 1px rgb(255 255 255 / 0.035);
+    @apply rounded-sm border border-deeps-border bg-deeps-surface p-5;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset;
   }
-  .input { @apply rounded-lg border border-deeps-border-strong bg-deeps-input px-3 py-1.5 text-sm text-deeps-text placeholder-deeps-subtle focus:border-deeps-500 focus:outline-none; }
+  .input {
+    @apply rounded-sm border border-deeps-border-strong bg-deeps-input px-3 py-1.5 text-sm text-deeps-text placeholder-deeps-subtle focus:border-deeps-accent focus:outline-none;
+  }
+  .editorial-label {
+    @apply text-[11px] uppercase tracking-[0.2em] text-deeps-subtle;
+  }
 }
 
 body.deeps-overlay { background: transparent !important; }

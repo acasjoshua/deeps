@@ -1,7 +1,7 @@
-<div class="flex gap-2">
-    <input class="input flex-1" placeholder="@Placeholder" @bind="text" @bind:event="oninput"
+<div class="flex flex-col sm:flex-row gap-2 min-w-0">
+    <input class="input flex-1 min-w-0" placeholder="@Placeholder" @bind="text" @bind:event="oninput"
            @onkeydown="OnKey" />
-    <button class="btn-ghost" disabled="@string.IsNullOrWhiteSpace(text)" @onclick="Submit">Add</button>
+    <button class="btn-ghost shrink-0" disabled="@string.IsNullOrWhiteSpace(text)" @onclick="Submit">Add</button>
 </div>
 
 @code {

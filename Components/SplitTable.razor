@@ -1,8 +1,8 @@
 <div class="card mt-6 overflow-x-auto">
     <table class="w-full text-left text-sm">
-        <thead class="text-deeps-subtle text-xs uppercase tracking-wide">
+        <thead class="text-deeps-subtle text-[11px] uppercase tracking-[0.15em]">
             <tr>
-                <th class="py-1 pr-3">Segment</th>
+                <th class="py-1.5 pr-3">Segment</th>
                 <th>This run</th>
                 <th>Delta</th>
                 <th>@Comparison</th>
@@ -14,7 +14,7 @@
                 <th>Mistakes</th>
             </tr>
         </thead>
-        <tbody class="font-mono">
+        <tbody class="font-mono tabular-nums">
             @{int rowIdx = 0;}
             @foreach (var seg in Category.Segments.OrderBy(s => s.Order))
             {

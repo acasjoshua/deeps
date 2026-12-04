@@ -4,51 +4,95 @@
 
 <PageTitle>DEEPS</PageTitle>
 
-<div class="flex items-center justify-between">
-    <div>
-        <h1 class="text-2xl font-bold">Dashboard</h1>
-        <p class="mt-1 text-deeps-muted">Break games into segments, track splits, mistakes, strategies and PBs.</p>
+<section class="-mt-6 sm:-mt-8 mb-10 w-screen relative left-1/2 -ml-[50vw] ocean-hero-backdrop border-b border-white/10">
+    <div class="mx-auto max-w-5xl px-5 sm:px-6 py-16 sm:py-28 text-center">
+        <p class="text-[11px] sm:text-xs uppercase tracking-[0.32em] text-white/80 font-light">
+            Speedrun Practice Tracker
+        </p>
+
+        <h1 class="mt-4 font-editorial text-5xl sm:text-7xl md:text-8xl font-bold uppercase tracking-tight leading-none select-none">
+            <span class="hero-outline-word">DEEPS</span>
+        </h1>
+
+        <p class="mx-auto mt-6 max-w-xl text-xs sm:text-sm text-white/80 leading-relaxed font-normal">
+            Break games into segments, track splits, mistakes, strategies, and personal bests with precision.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+            <a href="games" class="btn bg-deeps-header text-white border border-white/25 hover:bg-deeps-600 px-5 py-2.5 sm:py-2">
+                Manage Games
+            </a>
+            <a href="settings" class="btn border border-white/30 bg-black/25 text-white hover:bg-white/15 px-5 py-2.5 sm:py-2">
+                Settings
+            </a>
+        </div>
     </div>
-    <a href="settings" class="btn-ghost text-sm">⚙ Settings</a>
+</section>
+
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-deeps-border pb-3">
+    <div>
+        <div class="editorial-label">Overview</div>
+        <h2 class="mt-1 font-editorial text-2xl font-bold text-deeps-bright">Active Categories</h2>
+    </div>
+    <span class="font-mono text-xs text-deeps-subtle">
+        @Store.Games.Sum(g => g.Categories.Count) @(Store.Games.Sum(g => g.Categories.Count) == 1 ? "category" : "categories")
+    </span>
 </div>
 
-<div class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+<div class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
     @foreach (var game in Store.Games)
     {
         @foreach (var cat in game.Categories)
         {
             var pb   = StatsService.PersonalBest(cat);
             var sob  = StatsService.SumOfBest(cat);
-            <div class="card flex flex-col gap-3">
-                <div class="text-xs uppercase tracking-wide text-deeps-subtle">@game.Name</div>
-                <div class="text-lg font-semibold">@cat.Name</div>
-                <dl class="grid grid-cols-3 gap-2 text-sm">
-                    <div><dt class="text-deeps-subtle">PB</dt><dd class="font-mono">@StatsService.Format(pb?.Total)</dd></div>
-                    <div><dt class="text-deeps-subtle">Sum of best</dt><dd class="font-mono">@StatsService.Format(sob)</dd></div>
-                    <div><dt class="text-deeps-subtle">Attempts</dt><dd class="font-mono">@cat.AttemptCount</dd></div>
+            <article class="card flex flex-col gap-4 border-t-2 border-t-deeps-header/90">
+                <div>
+                    <div class="editorial-label">@game.Name</div>
+                    <h3 class="mt-1 font-editorial text-xl font-semibold text-deeps-bright">@cat.Name</h3>
+                </div>
+
+                <dl class="grid grid-cols-3 gap-3 border-y border-deeps-border py-3 text-sm">
+                    <div>
+                        <dt class="text-[10px] uppercase tracking-wider text-deeps-subtle">PB</dt>
+                        <dd class="mt-0.5 font-mono text-deeps-bright">@StatsService.Format(pb?.Total)</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[10px] uppercase tracking-wider text-deeps-subtle">Sum of best</dt>
+                        <dd class="mt-0.5 font-mono text-deeps-text">@StatsService.Format(sob)</dd>
+                    </div>
+                    <div>
+                        <dt class="text-[10px] uppercase tracking-wider text-deeps-subtle">Attempts</dt>
+                        <dd class="mt-0.5 font-mono text-deeps-text">@cat.AttemptCount</dd>
+                    </div>
                 </dl>
+
                 @if (cat.GoalTime.HasValue && pb is not null)
                 {
                     var diff = pb.Total - cat.GoalTime.Value;
                     <div class="text-xs @(diff <= TimeSpan.Zero ? "text-deeps-success" : "text-deeps-muted")">
-                        Goal: @StatsService.Format(cat.GoalTime)
-                        (@(diff <= TimeSpan.Zero ? "✅ achieved" : $"{StatsService.FormatDelta(diff)} off"))
+                        Goal: <span class="font-mono">@StatsService.Format(cat.GoalTime)</span>
+                        (@(diff <= TimeSpan.Zero ? "achieved" : $"{StatsService.FormatDelta(diff)} off"))
                     </div>
                 }
-                <div class="flex flex-wrap gap-2 mt-auto">
-                    <a class="btn-primary" href="practice/@cat.Id">Practice</a>
-                    <a class="btn-ghost"   href="history/@cat.Id">History</a>
-                    <a class="btn-ghost"   href="stats/@cat.Id">Stats</a>
-                    <a class="btn-ghost"   href="strategies/@cat.Id">Strats</a>
+
+                <div class="mt-auto flex flex-wrap gap-2 pt-1">
+                    <a class="btn-primary flex-1" href="practice/@cat.Id">Practice</a>
+                    <a class="btn-ghost" href="history/@cat.Id">History</a>
+                    <a class="btn-ghost" href="stats/@cat.Id">Stats</a>
+                    <a class="btn-ghost" href="strategies/@cat.Id">Strats</a>
                 </div>
-            </div>
+            </article>
         }
     }
 </div>
 
 @if (Store.Games.Count == 0)
 {
-    <p class="mt-6 text-deeps-muted">No games yet. <a class="text-deeps-accent underline" href="games">Add one.</a></p>
+    <div class="card mt-6 py-10 text-center">
+        <p class="text-sm text-deeps-muted">No games configured yet.</p>
+        <a class="btn-primary mt-4" href="games">Add your first game</a>
+    </div>
 }
 
 @code {
