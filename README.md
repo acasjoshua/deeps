@@ -1,52 +1,118 @@
-# DEEPS - Speedrun Practice Tracker
+# DEEPS
 
-Players break games into segments, record split times, mistakes, strategies, PBs and
-consistency statistics. Built specifically for speedrunners.
+DEEPS is a speedrun practice tracker for managing games, categories, segments,
+run splits, strategies, mistakes, history, and statistics.
 
-**Stack:** C# / .NET 8, Blazor WebAssembly, Tailwind CSS
+**Stack:** .NET 8, Blazor WebAssembly, and Tailwind CSS.
 
-## Run
+## Run locally
+
+Requirements: the .NET 8 SDK and Node.js.
 
 ```bash
-npm install          # once, installs Tailwind
-npm run build:css    # (also runs automatically on dotnet build once node_modules exists)
+npm ci
 dotnet run
 ```
 
-For live CSS rebuilds during development: `npm run watch:css` in a second terminal.
+The app prints its local URL when it starts. Tailwind CSS is rebuilt during
+`dotnet build` when `node_modules` is present. To rebuild it manually:
 
-## VS Code
+```bash
+npm run build:css
+```
 
-1. Install the recommended extensions (C# Dev Kit, Tailwind CSS IntelliSense) and the .NET 8 SDK + Node.js.
-2. Open the `deeps` folder in VS Code.
-3. Press **F5** and pick **DEEPS: Debug in browser** (installs npm packages, builds CSS, launches Chrome with the debugger attached at http://localhost:5080).
-   Or pick **DEEPS: Run without debugging** for `dotnet watch` hot reload.
-4. Optional: run the **css: watch** task (Terminal > Run Task) to rebuild Tailwind as you edit.
+For live CSS updates while developing, run `npm run watch:css` in another
+terminal.
+
+## Supabase setup
+
+DEEPS uses Supabase Auth for accounts and stores profiles and game progress in
+Supabase. Local storage remains the browser cache.
+
+1. Create a Supabase project and enable email sign-ups under
+   **Authentication → Providers → Email**. Choose whether email confirmation
+   is required.
+2. Set the Auth **Site URL** to your app’s origin. Add deployed origins to the
+   redirect allow list when using confirmation links or OAuth.
+3. Create `wwwroot/appsettings.json` with the project URL and public
+   anon/publishable key:
+
+   ```json
+   {
+     "Supabase": {
+       "Url": "https://YOUR-PROJECT-REF.supabase.co",
+       "AnonKey": "YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY"
+     }
+   }
+   ```
+
+   This configuration is delivered to the browser. The URL and anon/publishable
+   key are public; never put a `service_role` or secret key in this file. Ensure
+   the file is available before publishing, either from the repository or your
+   deployment configuration.
+4. Apply the database migrations in timestamp order. For a new project, apply
+   all three. The currently configured project already has the base schema, so
+   apply only migrations that are still pending. Never run an applied migration
+   again.
+5. In Supabase, check **Table Editor** for the `public` tables and **Database →
+   Schema Visualizer** for their relationships.
+6. Run DEEPS, register or sign in on the Account screen, then add a game and
+   progress. Existing local progress is merged on first sign-in; subsequent
+   game-data changes sync to the signed-in user.
+
+### Database migrations
+
+- [`20261204150000_accounts_and_speedrun_progress.sql`](supabase/migrations/20261204150000_accounts_and_speedrun_progress.sql)
+  creates profiles, the public read-only game catalog, and user-owned progress
+  tables. The catalog includes Bookworm Adventures; it does not supply game
+  categories or split points.
+- [`20261205010000_profiles_avatar_and_progress_sync.sql`](supabase/migrations/20261205010000_profiles_avatar_and_progress_sync.sql)
+  adds profile pictures, the avatar bucket and policies, ordering fields, and
+  the transactional progress-sync function.
+- [`20261205020500_support_repeated_segment_splits.sql`](supabase/migrations/20261205020500_support_repeated_segment_splits.sql)
+  allows ordered repeated splits for segment-loop runs.
+
+Progress tables use Row Level Security to restrict access to each account’s
+data. Avatar images are publicly readable; only the owning account can upload,
+update, or delete files in its folder. Do not store private images in that
+bucket. Browser sessions are kept in local storage, so production deployments
+should use HTTPS and protect the app against cross-site scripting.
+
+## Windows global hotkeys
+
+On Windows, `dotnet run` builds and starts the hotkey helper alongside the app.
+Open a category’s Practice page and confirm the helper reports connected. It
+forwards configured timer keys over loopback without suppressing them, so the
+game also receives those key presses. Choose bindings that do not conflict with
+in-game actions.
+
+The helper currently supports Windows and the locally hosted HTTP app; deployed
+HTTPS sites cannot connect to its local WebSocket. To run the helper separately
+for troubleshooting:
+
+```bash
+dotnet run --project Deeps.Hotkeys
+```
 
 ## Features
 
 - Manage games, categories, segments, goals, and strategies.
-- Practice with a timer, splits, comparisons, mistake and run notes, pause/resume,
-  undo/skip, countdown, segment loop mode, and keyboard/gamepad controls.
-- Persist practice data and settings in browser localStorage.
-- Switch between dark and light themes from Settings. The dark theme uses a
-  plum-violet palette with warm pink/coral accents and a bundled Montserrat
-  font with system sans-serif fallbacks.
-- Review run history and statistics, including personal-best progression and
-  segment consistency.
+- Practice with a timer, splits, comparisons, notes, pause/resume, undo/skip,
+  countdown, segment-loop mode, keyboard controls, and gamepad controls.
+- Save data in browser local storage and sync game progress when signed in.
+- Review run history, personal-best progression, and segment statistics.
 - Import and export JSON, CSV, and LiveSplit `.lss` data.
-- Configure hotkeys, gamepad buttons, timing method, and timer display settings.
-- Show a live, transparent overlay for a practice category in another tab in
-  the same browser.
+- Configure hotkeys, gamepad buttons, timing method, and timer display.
+- Use dark and light themes.
+- Open a live overlay in another tab in the same browser profile.
 
 ## Overlay and OBS
 
-Open a category's Practice page and select **OBS Overlay**; it opens the
-transparent overlay in a new tab. The overlay uses `BroadcastChannel`, so the
-Practice page and overlay need to be open in the same browser profile. OBS
-Browser Source runs in a separate browser context and may not receive those
-updates; OBS integration has not been tested. To capture the overlay while
-streaming, use Window Capture on the browser showing both tabs.
+Open a category’s Practice page and choose **OBS Overlay**. The Practice page
+and overlay communicate through `BroadcastChannel`, so they must be open in the
+same browser profile. OBS Browser Source uses a separate browser context and
+may not receive those updates; OBS integration has not been tested. Window
+Capture of the browser is an alternative.
 
 ## Tests
 
@@ -56,9 +122,18 @@ Run the unit tests with:
 dotnet test Deeps.sln
 ```
 
-Current unit tests cover `StatsService`. Browser persistence and import/export
-are not yet covered by automated tests.
+Tests cover statistics, goal-time parsing, local game progress persistence,
+Supabase request mapping, and auth token refresh. Sign-up, avatar upload, and
+authenticated live database sync still require manual verification.
 
-## Possible future work
+## Deployment checklist
 
-- Expand automated tests for persistence and import/export.
+- Publish with `dotnet publish Deeps.csproj -c Release`.
+- Host the published `wwwroot` files with HTTPS and a fallback to `index.html`
+  for client-side routes.
+- Make sure `wwwroot/appsettings.json` contains the production project URL and
+  anon/publishable key before publishing.
+- Apply all pending migrations and configure the Supabase Auth Site URL and
+  redirect allow list for the deployed origin.
+- Treat the Windows hotkey helper as a local-development feature; it is not
+  available to a remote HTTPS deployment.
