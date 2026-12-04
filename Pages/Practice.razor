@@ -12,25 +12,29 @@
 
 <PageTitle>@category.Name - DEEPS</PageTitle>
 
-@* Keyboard listener (tab must keep focus) *@
+@* Keyboard listener (global helper is optional) *@
 <div tabindex="0" @ref="pageRef" class="outline-none" data-practice-hotkeys
      data-practice-space-hotkey="@(Hotkeys.IsStartOrSplit(" ") ? "true" : "false")"
      @onkeydown="OnKeyDown">
 
-<div class="flex items-center justify-between">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-deeps-border pb-4">
     <div>
-        <div class="text-xs uppercase tracking-wide text-deeps-subtle">
+        <div class="editorial-label">
             @(Store.GameForCategory(CategoryId)?.Name)
         </div>
-        <h1 class="text-2xl font-bold">@category.Name</h1>
+        <h1 class="mt-1 font-editorial text-3xl font-bold text-deeps-bright">@category.Name</h1>
     </div>
-    <div class="flex gap-2 text-xs" @onkeydown:stopPropagation="true">
+    <div class="flex flex-wrap gap-2" @onkeydown:stopPropagation="true">
         <a href="history/@CategoryId" class="btn-ghost">History</a>
         <a href="strategies/@CategoryId" class="btn-ghost">Strategies</a>
         <a href="overlay/@CategoryId" class="btn-ghost" target="_blank" rel="noopener">OBS Overlay</a>
-        <a href="settings" class="btn-ghost">⚙</a>
+        <a href="settings" class="btn-ghost">Settings</a>
     </div>
 </div>
+
+<p class="mt-2 text-xs @(globalHotkeysConnected ? "text-deeps-success" : "text-deeps-subtle")" role="status">
+    @globalHotkeyStatus
+</p>
 
 @if (category.Segments.Count == 0)
 {
@@ -39,7 +43,7 @@
 }
 
 @* ── Timer card ── *@
-<div class="card mt-4">
+<div class="card mt-4 border-t-2 border-t-deeps-header">
     <TimerDisplay Elapsed="elapsed"
                   Countdown="countdown"
                   Running="running"
@@ -71,19 +75,21 @@
     @* Mistake logging *@
     @if (running || paused)
     {
-        <div class="mt-4 flex flex-wrap gap-2" @onkeydown:stopPropagation="true">
-            <input class="input flex-1 min-w-0" placeholder="Mistake note"
+        <div class="mt-4 flex flex-col sm:flex-row sm:flex-wrap gap-2" @onkeydown:stopPropagation="true">
+            <input class="input w-full sm:flex-1 min-w-0" placeholder="Mistake note"
                    @bind="mistakeNote" @bind:event="oninput" />
-            <select class="input w-32" @bind="mistakeCategory">
-                <option value="">Category…</option>
-                @foreach (var mc in mistakeCategories)
-                {
-                    <option value="@mc">@mc</option>
-                }
-            </select>
-            <input class="input w-20" type="number" step="0.1" min="0" placeholder="sec lost"
-                   @bind="mistakeSeconds" />
-            <button class="btn-ghost" @onclick="LogMistake">Log</button>
+            <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                <select class="input flex-1 sm:w-32" @bind="mistakeCategory">
+                    <option value="">Category…</option>
+                    @foreach (var mc in mistakeCategories)
+                    {
+                        <option value="@mc">@mc</option>
+                    }
+                </select>
+                <input class="input w-24 sm:w-20" type="number" step="0.1" min="0" placeholder="sec lost"
+                       @bind="mistakeSeconds" />
+                <button class="btn-ghost" @onclick="LogMistake">Log</button>
+            </div>
         </div>
     }
 
@@ -111,12 +117,14 @@
 
 @* Segment practice mode *@
 <div class="card mt-4">
-    <div class="flex items-center gap-3" @onkeydown:stopPropagation="true">
-        <input type="checkbox" id="segLoop" @bind="segLoopEnabled" class="accent-deeps-500" />
-        <label for="segLoop" class="text-sm font-medium">Segment loop mode</label>
+    <div class="flex flex-wrap items-center gap-3" @onkeydown:stopPropagation="true">
+        <div class="flex items-center gap-2">
+            <input type="checkbox" id="segLoop" @bind="segLoopEnabled" class="accent-deeps-500" />
+            <label for="segLoop" class="text-sm font-medium">Segment loop mode</label>
+        </div>
         @if (segLoopEnabled)
         {
-            <select class="input py-0.5 text-xs flex-1" @bind="loopSegIndex">
+            <select class="input py-0.5 text-xs flex-1 min-w-[140px]" @bind="loopSegIndex">
                 @for (int i = 0; i < category.Segments.OrderBy(s=>s.Order).Count(); i++)
                 {
                     var idx = i;
@@ -184,6 +192,10 @@
     private Timer?    overlayTimer;
     private HashSet<int> prevGamepadButtons = new();
     private ElementReference pageRef;
+    private IJSObjectReference? globalHotkeyConnection;
+    private DotNetObjectReference<Practice>? globalHotkeyReference;
+    private bool globalHotkeysConnected;
+    private string globalHotkeyStatus = "Checking for the DEEPS global hotkey helper…";
     private bool overlayPublisherStarted;
     private bool disposed;
 
@@ -210,6 +222,18 @@
             await PublishOverlayAsync();
             overlayPublisherStarted = true;
             overlayTimer = new Timer(_ => _ = InvokeAsync(PublishOverlayAsync), null, 250, 250);
+            globalHotkeyReference = DotNetObjectReference.Create(this);
+            globalHotkeyConnection = await JS.InvokeAsync<IJSObjectReference>(
+                "deepsGlobalHotkeysConnect",
+                globalHotkeyReference,
+                new
+                {
+                    startOrSplit = Store.Settings.HotkeyStart,
+                    pause = Store.Settings.HotkeyPause,
+                    undo = Store.Settings.HotkeyUndo,
+                    skip = Store.Settings.HotkeySkip,
+                    reset = Store.Settings.HotkeyReset
+                });
         }
     }
 
@@ -217,6 +241,7 @@
 
     private async Task OnKeyDown(KeyboardEventArgs e)
     {
+        if (globalHotkeysConnected) return;
         if (showResetPrompt) return;
 
         if (!running && !paused && Hotkeys.IsStartOrSplit(e.Key))
@@ -249,6 +274,46 @@
         }
         StateHasChanged();
     }
+
+    [JSInvokable]
+    public Task SetGlobalHotkeyConnection(bool connected, string? status) =>
+        InvokeAsync(() =>
+        {
+            globalHotkeysConnected = connected;
+            globalHotkeyStatus = status ?? (connected
+                ? "Global hotkeys connected; the game still receives the configured keys."
+                : "Global hotkeys unavailable; browser hotkeys require this tab to be focused.");
+            StateHasChanged();
+        });
+
+    [JSInvokable]
+    public Task ReceiveGlobalHotkey(string action) =>
+        InvokeAsync(async () =>
+        {
+            if (disposed || showResetPrompt) return;
+
+            switch (action)
+            {
+                case "startOrSplit":
+                    await StartOrSplit();
+                    break;
+                case "pause":
+                    if (running) Pause();
+                    else if (paused) Resume();
+                    break;
+                case "undo":
+                    if (running) UndoSplit();
+                    break;
+                case "skip":
+                    if (running) SkipSplit();
+                    break;
+                case "reset":
+                    if (running || paused) InitiateReset();
+                    break;
+            }
+
+            StateHasChanged();
+        });
 
     private async Task PublishOverlayAsync()
     {
@@ -560,5 +625,11 @@
         overlayTimer?.Dispose();
         if (overlayPublisherStarted)
             await JS.InvokeVoidAsync("deepsOverlayClosePublisher", CategoryId.ToString("N"));
+        if (globalHotkeyConnection is not null)
+        {
+            await globalHotkeyConnection.InvokeVoidAsync("dispose");
+            await globalHotkeyConnection.DisposeAsync();
+        }
+        globalHotkeyReference?.Dispose();
     }
 }

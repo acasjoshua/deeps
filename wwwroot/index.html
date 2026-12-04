@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DEEPS - Speedrun Practice Tracker</title>
     <base href="/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700;6..96,900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
     <script>
         try {
             const settings = JSON.parse(localStorage.getItem("deeps_settings") || "{}");
@@ -16,7 +19,7 @@
     <link rel="stylesheet" href="css/app.css" />
 </head>
 <body class="bg-deeps-page text-deeps-text">
-    <div id="app" class="p-6 text-deeps-muted">Loading...</div>
+    <div id="app" class="text-deeps-muted">Loading...</div>
     <div id="blazor-error-ui" class="hidden fixed bottom-0 inset-x-0 bg-deeps-danger-surface p-3 text-sm">
         An unhandled error has occurred.
         <a href="" class="underline">Reload</a>
@@ -25,6 +28,9 @@
     <script>
         window.deepsSetTheme = theme => {
             document.documentElement.dataset.theme = theme === "light" ? "light" : "dark";
+        };
+        window.deepsSetMenuOpen = enabled => {
+            document.body.classList.toggle("deeps-menu-open", enabled);
         };
 
         const deepsOverlayPublishers = new Map();
@@ -64,6 +70,56 @@
         };
         window.deepsSetOverlayMode = enabled => {
             document.body.classList.toggle("deeps-overlay", enabled);
+        };
+
+        window.deepsGlobalHotkeysConnect = (dotNetReference, bindings) => {
+            let socket;
+            let retryTimer;
+            let disposed = false;
+
+            const report = (connected, status) =>
+                dotNetReference.invokeMethodAsync("SetGlobalHotkeyConnection", connected, status)
+                    .catch(error => console.error("Could not update global hotkey status.", error));
+
+            const connect = () => {
+                if (disposed) return;
+                if (location.protocol === "https:") {
+                    report(false, "The local helper currently requires DEEPS to run over local HTTP.");
+                    return;
+                }
+
+                report(false, "Waiting for the DEEPS global hotkey helper…");
+                socket = new WebSocket("ws://127.0.0.1:17321/ws");
+                socket.addEventListener("open", () => {
+                    socket.send(JSON.stringify({ type: "configure", bindings }));
+                    report(true, "Global hotkeys connected; the game still receives the configured keys.");
+                });
+                socket.addEventListener("message", event => {
+                    try {
+                        const message = JSON.parse(event.data);
+                        if (typeof message.action === "string")
+                            dotNetReference.invokeMethodAsync("ReceiveGlobalHotkey", message.action)
+                                .catch(error => console.error("Could not handle a global hotkey.", error));
+                    } catch (error) {
+                        console.error("Received an invalid global hotkey message.", error);
+                    }
+                });
+                socket.addEventListener("close", () => {
+                    if (disposed) return;
+                    report(false, "Global helper disconnected; browser hotkeys require this tab to be focused.");
+                    retryTimer = setTimeout(connect, 2000);
+                });
+                socket.addEventListener("error", () => socket.close());
+            };
+
+            connect();
+            return {
+                dispose() {
+                    disposed = true;
+                    clearTimeout(retryTimer);
+                    socket?.close();
+                }
+            };
         };
 
         document.addEventListener("keydown", event => {

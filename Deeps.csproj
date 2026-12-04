@@ -12,6 +12,10 @@
     <Content Remove="Deeps.Tests\**" />
     <EmbeddedResource Remove="Deeps.Tests\**" />
     <None Remove="Deeps.Tests\**" />
+    <Compile Remove="Deeps.Hotkeys\**" />
+    <Content Remove="Deeps.Hotkeys\**" />
+    <EmbeddedResource Remove="Deeps.Hotkeys\**" />
+    <None Remove="Deeps.Hotkeys\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -22,6 +26,13 @@
   <!-- Build Tailwind CSS before compiling. Run `npm install` once first. -->
   <Target Name="TailwindBuild" BeforeTargets="Build" Condition="Exists('$(MSBuildProjectDirectory)/node_modules')">
     <Exec Command="npm run build:css" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+  <Target Name="StartDeepsHotkeys" BeforeTargets="ComputeRunArguments" Condition="'$(OS)' == 'Windows_NT'">
+    <MSBuild Projects="$(MSBuildProjectDirectory)\Deeps.Hotkeys\Deeps.Hotkeys.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration)" />
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\scripts\Start-DeepsHotkeys.ps1&quot; -Configuration &quot;$(Configuration)&quot;" />
   </Target>
 
 </Project>

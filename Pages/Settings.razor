@@ -4,42 +4,47 @@
 
 <PageTitle>Settings - DEEPS</PageTitle>
 
-<h1 class="text-2xl font-bold">Settings</h1>
+<div class="border-b border-deeps-border pb-4">
+    <div class="editorial-label">Preferences</div>
+    <h1 class="mt-1 font-editorial text-3xl font-bold text-deeps-bright">Settings</h1>
+</div>
 
-<div class="mt-6 max-w-lg space-y-6">
+<div class="mt-6 max-w-xl space-y-6">
 
     @* ── Hotkeys ── *@
-    <section class="card space-y-4">
-        <h2 class="text-lg font-semibold">Hotkeys</h2>
+    <section class="card border-t-2 border-t-deeps-header space-y-4">
+        <h2 class="font-editorial text-xl font-semibold text-deeps-bright">Hotkeys</h2>
         <p class="text-xs text-deeps-muted">Click a field, then press the key you want to bind.</p>
 
         @foreach (var binding in hotkeys)
         {
-            <div class="flex items-center justify-between gap-4">
-                <label class="text-sm text-deeps-soft w-32">@binding.Label</label>
-                <div class="relative">
-                    <input class="input w-28 text-center cursor-pointer select-none"
-                           readonly
-                           value="@Display(binding.GetValue(settings))"
-                           @onfocus="@(() => capturingFor = binding.PropName)"
-                           @onblur="@(() => capturingFor = null)"
-                           @onkeydown="@((e) => CaptureKey(e, binding))"
-                           @onkeydown:preventDefault="true" />
-                    @if (capturingFor == binding.PropName)
-                    {
-                        <span class="absolute -top-5 left-0 text-xs text-deeps-accent">Press a key…</span>
-                    }
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                <label class="text-sm text-deeps-soft sm:w-32">@binding.Label</label>
+                <div class="flex items-center justify-between sm:justify-end gap-2">
+                    <div class="relative flex-1 sm:flex-none">
+                        <input class="input w-full sm:w-28 text-center cursor-pointer select-none"
+                               readonly
+                               value="@Display(binding.GetValue(settings))"
+                               @onfocus="@(() => capturingFor = binding.PropName)"
+                               @onblur="@(() => capturingFor = null)"
+                               @onkeydown="@((e) => CaptureKey(e, binding))"
+                               @onkeydown:preventDefault="true" />
+                        @if (capturingFor == binding.PropName)
+                        {
+                            <span class="absolute -top-5 left-0 text-xs text-deeps-accent">Press a key…</span>
+                        }
+                    </div>
+                    <button class="btn-ghost" @onclick="@(() => binding.SetValue(settings, binding.Default))">Reset</button>
                 </div>
-                <button class="btn-ghost text-xs" @onclick="@(() => binding.SetValue(settings, binding.Default))">Reset</button>
             </div>
         }
     </section>
 
     <section class="card space-y-4">
         <h2 class="text-lg font-semibold">Theme</h2>
-        <label class="flex items-center justify-between gap-4 text-sm">
+        <label class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 text-sm">
             <span>Color theme</span>
-            <select class="input w-32" @bind="settings.Theme">
+            <select class="input w-full sm:w-32" @bind="settings.Theme">
                 <option value="dark">Dark</option>
                 <option value="light">Light</option>
             </select>
@@ -59,9 +64,9 @@
         @if (settings.GamepadEnabled)
         {
             <div class="space-y-3 pt-2">
-                <div class="flex items-center justify-between text-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-sm">
                     <span class="text-deeps-soft">Start / Split Button</span>
-                    <select class="input w-36" @bind="settings.GamepadButtonStartSplit">
+                    <select class="input w-full sm:w-44" @bind="settings.GamepadButtonStartSplit">
                         <option value="0">Button 0 (A / Cross)</option>
                         <option value="1">Button 1 (B / Circle)</option>
                         <option value="2">Button 2 (X / Square)</option>
@@ -71,27 +76,27 @@
                         <option value="9">Button 9 (Start / Menu)</option>
                     </select>
                 </div>
-                <div class="flex items-center justify-between text-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-sm">
                     <span class="text-deeps-soft">Pause Button</span>
-                    <select class="input w-36" @bind="settings.GamepadButtonPause">
+                    <select class="input w-full sm:w-44" @bind="settings.GamepadButtonPause">
                         <option value="9">Button 9 (Start / Menu)</option>
                         <option value="8">Button 8 (Back / Select)</option>
                         <option value="4">Button 4 (LB / L1)</option>
                         <option value="5">Button 5 (RB / R1)</option>
                     </select>
                 </div>
-                <div class="flex items-center justify-between text-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-sm">
                     <span class="text-deeps-soft">Undo Button</span>
-                    <select class="input w-36" @bind="settings.GamepadButtonUndo">
+                    <select class="input w-full sm:w-44" @bind="settings.GamepadButtonUndo">
                         <option value="1">Button 1 (B / Circle)</option>
                         <option value="2">Button 2 (X / Square)</option>
                         <option value="4">Button 4 (LB / L1)</option>
                         <option value="8">Button 8 (Back / Select)</option>
                     </select>
                 </div>
-                <div class="flex items-center justify-between text-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-sm">
                     <span class="text-deeps-soft">Reset Button</span>
-                    <select class="input w-36" @bind="settings.GamepadButtonReset">
+                    <select class="input w-full sm:w-44" @bind="settings.GamepadButtonReset">
                         <option value="8">Button 8 (Back / Select)</option>
                         <option value="9">Button 9 (Start / Menu)</option>
                         <option value="5">Button 5 (RB / R1)</option>
@@ -105,9 +110,9 @@
     <section class="card space-y-4">
         <h2 class="text-lg font-semibold">Timer</h2>
 
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
             <label class="text-sm text-deeps-soft">Decimal places</label>
-            <select class="input w-24" @bind="settings.TimerDecimalPlaces">
+            <select class="input w-full sm:w-24" @bind="settings.TimerDecimalPlaces">
                 <option value="0">0</option>
                 <option value="1">1</option>
                 <option value="2">2</option>
@@ -115,14 +120,14 @@
             </select>
         </div>
 
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
             <label class="text-sm text-deeps-soft">Start delay (seconds)</label>
-            <input class="input w-24" type="number" min="0" max="10" @bind="settings.StartDelay" />
+            <input class="input w-full sm:w-24" type="number" min="0" max="10" @bind="settings.StartDelay" />
         </div>
 
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
             <label class="text-sm text-deeps-soft">Default timing method</label>
-            <select class="input w-32" @bind="settings.TimingMethod">
+            <select class="input w-full sm:w-32" @bind="settings.TimingMethod">
                 <option value="@TimingMethod.RealTime">Real time</option>
                 <option value="@TimingMethod.GameTime">Game time</option>
             </select>
@@ -142,10 +147,10 @@
     </section>
 
     @* ── Save / restore ── *@
-    <div class="flex gap-3">
-        <button class="btn-primary" @onclick="Save">Save settings</button>
-        <button class="btn-ghost"   @onclick="ExportAll">Export all data (JSON)</button>
-        <label class="btn-ghost cursor-pointer">
+    <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+        <button class="btn-primary w-full sm:w-auto" @onclick="Save">Save settings</button>
+        <button class="btn-ghost w-full sm:w-auto" @onclick="ExportAll">Export all data (JSON)</button>
+        <label class="btn-ghost cursor-pointer w-full sm:w-auto">
             Import JSON
             <input id="restoreInput" type="file" accept=".json" class="hidden"
                    @onchange="ImportAll" />
