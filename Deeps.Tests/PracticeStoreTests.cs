@@ -35,7 +35,7 @@ public class PracticeStoreTests
         var restored = new PracticeStore(js, new SupabaseDataService(http, auth, configuration));
         await restored.InitAsync();
 
-        var restoredGame = Assert.Single(restored.Games.Where(item => item.Id == game.Id));
+        var restoredGame = Assert.Single(restored.Games, item => item.Id == game.Id);
         var restoredCategory = Assert.Single(restoredGame.Categories);
         var restoredRun = Assert.Single(restoredCategory.Runs);
         Assert.Equal("Bookworm Adventures", restoredGame.Name);
