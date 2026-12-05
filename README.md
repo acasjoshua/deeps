@@ -5,6 +5,9 @@ run splits, strategies, mistakes, history, and statistics.
 
 **Stack:** .NET 8, Blazor WebAssembly, and Tailwind CSS.
 
+**Background photo:** [Sea turtle swimming in deep ocean](https://unsplash.com/photos/a-sea-turtle-swims-in-deep-blue-ocean-water-DxcTHJyVTik)
+by Naja Bertolt Jensen, used under the [Unsplash License](https://unsplash.com/license).
+
 ## Run locally
 
 Requirements: the .NET 8 SDK and Node.js.
@@ -34,7 +37,7 @@ Supabase. Local storage remains the browser cache.
    is required.
 2. Set the Auth **Site URL** to your app’s origin. Add deployed origins to the
    redirect allow list when using confirmation links or OAuth.
-3. Create `wwwroot/appsettings.json` with the project URL and public
+3. Configure `wwwroot/appsettings.json` with the project URL and public
    anon/publishable key:
 
    ```json
@@ -49,9 +52,13 @@ Supabase. Local storage remains the browser cache.
    This configuration is delivered to the browser. The URL and anon/publishable
    key are public; never put a `service_role` or secret key in this file. Ensure
    the file is available before publishing, either from the repository or your
-   deployment configuration.
+   deployment configuration. The checked-in configuration targets the
+   maintainer's Supabase project; registrations from that build go to that
+   project. Replace it with your own project's public settings if you do not
+   intend to use the maintainer's project. Review that project's email
+   confirmation and authentication rate-limit settings before public use.
 4. Apply the database migrations in timestamp order. For a new project, apply
-   all three. The currently configured project already has the base schema, so
+   all four. The currently configured project already has the base schema, so
    apply only migrations that are still pending. Never run an applied migration
    again.
 5. In Supabase, check **Table Editor** for the `public` tables and **Database →
@@ -71,20 +78,25 @@ Supabase. Local storage remains the browser cache.
   the transactional progress-sync function.
 - [`20261205020500_support_repeated_segment_splits.sql`](supabase/migrations/20261205020500_support_repeated_segment_splits.sql)
   allows ordered repeated splits for segment-loop runs.
+- [`20261205160700_remove_public_avatar_listing.sql`](supabase/migrations/20261205160700_remove_public_avatar_listing.sql)
+  removes the policy that allowed anonymous users to list avatar objects.
 
 Progress tables use Row Level Security to restrict access to each account’s
-data. Avatar images are publicly readable; only the owning account can upload,
+data. Avatar images in the public bucket remain retrievable by their public
+URLs, but users cannot list the bucket; only the owning account can upload,
 update, or delete files in its folder. Do not store private images in that
 bucket. Browser sessions are kept in local storage, so production deployments
 should use HTTPS and protect the app against cross-site scripting.
 
 ## Windows global hotkeys
 
-On Windows, `dotnet run` builds and starts the hotkey helper alongside the app.
-Open a category’s Practice page and confirm the helper reports connected. It
-forwards configured timer keys over loopback without suppressing them, so the
-game also receives those key presses. Choose bindings that do not conflict with
-in-game actions.
+On Windows, `dotnet run` builds and starts the hotkey helper as a hidden
+background process alongside the app. It remains active while the app process
+runs and exits when that process closes. The helper uses a system-wide
+low-level keyboard hook, so it observes keystrokes while active, but forwards
+only configured timer keys over loopback and does not suppress them; the game
+also receives those key presses. Some games' anti-cheat systems may flag
+keyboard hooks. Choose bindings that do not conflict with in-game actions.
 
 The helper currently supports Windows and the locally hosted HTTP app; deployed
 HTTPS sites cannot connect to its local WebSocket. To run the helper separately
@@ -124,7 +136,9 @@ dotnet test Deeps.sln
 
 Tests cover statistics, goal-time parsing, local game progress persistence,
 Supabase request mapping, and auth token refresh. Sign-up, avatar upload, and
-authenticated live database sync still require manual verification.
+authenticated live database sync still require manual verification. The
+Supabase SQL migrations, Windows keyboard hook, and browser overlay do not
+currently have automated tests.
 
 ## Deployment checklist
 
